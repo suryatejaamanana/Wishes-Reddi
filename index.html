@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Happy New Year 2027</title>
-<meta name="claude:search" content="A New Year 2027 greeting told as a sunrise. Tapping a glowing heart starts soft piano music, then scrolling turns a rose night sky over the sea into a golden dawn, with a countdown and one wish per screen: hope, love, health, dreams. A heart gives random wishes. Also: new year wishes page, e-card, digital greeting.">
+<meta name="claude:search" content="A New Year 2027 greeting told as a sunrise. Tapping a glowing heart starts soft guitar and flute music, then scrolling turns a rose night sky over the sea into a golden dawn, with a countdown and one wish per screen: hope, love, health, dreams. A heart gives random wishes, and fireworks fill the sky on opening and at midnight. Also: new year wishes page, e-card, digital greeting.">
 <meta name="description" content="A new sunrise, and a wish made for you. Tap to open.">
 <meta property="og:title" content="Happy New Year 2027">
 <meta property="og:description" content="A new sunrise, and a wish made for you. Tap to open.">
@@ -75,6 +75,11 @@ section p{font-size:clamp(17px,min(4.8vw,3.2svh),28px)}
 #scene .boat{width:clamp(64px,min(20vw,19vh),190px)}
 @media(max-height:480px){section{padding-top:22px;padding-bottom:14px}section p{max-width:36em}h2{margin-bottom:6px}.year{margin-block:0 4px}.count{margin-top:10px}#say{min-height:3.2em;margin-top:0}#heart,.btn{margin-bottom:10px}#opener{gap:12px}#scene .boat{bottom:5%}}
 @media(hover:hover){.btn:hover{background:#ffe9cf}#music:hover{background:#4a0d2e}}
+#fire{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#ten{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:#2c0720cc;color:var(--gold);font:700 min(60vw,60svh)/1 var(--sans);font-variant-numeric:tabular-nums}
+#adv{display:block;font-size:.72em;color:var(--gold)}
+.row{margin-top:auto;margin-bottom:6svh;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.row .btn{margin:0;min-width:210px}
+@media(max-height:480px){.row{margin-bottom:8px}#adv{display:inline;font-size:1em}h1{font-size:min(5.4vw,17svh)}}
 @keyframes beat{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.080)}24%{transform:scale(1.010)}30%{transform:scale(1.060)}}
 @keyframes pulse{50%{opacity:.55}}
 @keyframes bob{50%{transform:translate(14px,5px) rotate(1.500deg)}}
@@ -94,14 +99,17 @@ section p{font-size:clamp(17px,min(4.8vw,3.2svh),28px)}
   <div id="lans"></div>
 </div>
 
+<canvas id="fire" aria-hidden="true"></canvas>
+<div id="ten" role="status" hidden></div>
+
 <button id="opener" aria-label="Open your New Year wish and start the music">
-  <b>For someone special</b>
+  <b>A wish for you</b>
   <svg viewBox="0 0 24 22" aria-hidden="true"><path fill="#e5476d" d="M12 21S1 14.500 1 7a6 6 0 0 1 11-3.300A6 6 0 0 1 23 7c0 7.500-11 14-11 14z"/><path fill="none" stroke="#ffc6b8" stroke-width="1.200" stroke-linecap="round" d="M4 7.500a3.300 3.300 0 0 1 3-3.500"/></svg>
   <span>Tap the heart, with sound on</span>
 </button>
 
 <main id="story" tabindex="-1" style="outline:0">
-  <section><p>With all my love</p><h1>Happy New Year</h1><p class="year">2027</p><p class="hint">Scroll to bring the sunrise</p></section>
+  <section><p>With love and warm wishes</p><h1><span id="adv" hidden>Advance</span> Happy New Year</h1><p class="year">2027</p><p class="hint">Scroll to bring the sunrise</p></section>
   <section><h2 class="m" id="cTitle">Almost morning</h2><p id="cText">The new year is on its way to you.</p>
     <div class="count" id="count" role="timer"><div><b>--</b>Days</div><div><b>--</b>Hours</div><div><b>--</b>Mins</div><div><b>--</b>Secs</div></div></section>
   <section><h2>Hope</h2><p>However long the night was, the sun has never once forgotten to rise. May it rise for you.</p></section>
@@ -111,7 +119,7 @@ section p{font-size:clamp(17px,min(4.8vw,3.2svh),28px)}
   <section><h2 class="m">One more, just for you</h2><p id="say" aria-live="polite">Tap the heart to open a wish.</p>
     <button id="heart" aria-label="Open a wish"><svg viewBox="0 0 24 22" aria-hidden="true"><path fill="#d92f5c" d="M12 21S1 14.500 1 7a6 6 0 0 1 11-3.300A6 6 0 0 1 23 7c0 7.500-11 14-11 14z"/><path fill="none" stroke="#ffd2c6" stroke-width="1.200" stroke-linecap="round" d="M4 7.500a3.300 3.300 0 0 1 3-3.500"/></svg></button></section>
   <section><h2 class="m">A new sun, a new start</h2><p>Thank you for being a part of my life. Wishing you a year full of hope and love.</p>
-    <a class="btn" id="share" target="_blank" rel="noopener" href="https://wa.me/?text=Happy%20New%20Year%202027!">Share on WhatsApp</a></section>
+    <div class="row"><button class="btn" id="light">Light up the sky</button><a class="btn" id="share" target="_blank" rel="noopener" href="https://wa.me/?text=Happy%20New%20Year%202027!">Share on WhatsApp</a></div></section>
 </main>
 <button id="music" aria-pressed="false" hidden>Play music</button>
 
@@ -135,41 +143,77 @@ addEventListener('scroll',sky,{passive:true});addEventListener('resize',sky);sky
 
 /* opening */
 const op=$('opener'),story=$('story');story.inert=true;
-op.onclick=()=>{if(op.classList.contains('gone'))return;op.classList.add('gone');document.body.classList.remove('locked');story.inert=false;$('music').hidden=false;story.focus({preventScroll:true});sky();start();setTimeout(()=>op.remove(),1300)};
+op.onclick=()=>{if(op.classList.contains('gone'))return;op.classList.add('gone');document.body.classList.remove('locked');story.inert=false;$('music').hidden=false;story.focus({preventScroll:true});sky();start();opened=true;blast();setTimeout(()=>op.remove(),1300)};
 
 /* countdown on the viewer's own clock */
-const end=new Date(YEAR,0,1).getTime(),cells=$('count').querySelectorAll('b');let timer=0;
+const end=new Date(YEAR,0,1).getTime(),cells=$('count').querySelectorAll('b');let timer=0,opened=false;
 const tick=()=>{const s=Math.ceil((end-Date.now())/1000);
- if(s<=0){clearInterval(timer);$('count').hidden=true;$('cTitle').textContent='It’s here';$('cText').textContent='A brand new year, with every page still waiting for you.';return}
+ if(s<=0){clearInterval(timer);$('adv').hidden=true;$('ten').hidden=true;if(opened){scrollTo({top:0,behavior:calm?'instant':'smooth'});blast()}$('count').hidden=true;$('cTitle').textContent='It’s here';$('cText').textContent='A brand new year, with every page still waiting for you.';return}
+ $('adv').hidden=false;if(opened&&s<=10){$('ten').hidden=false;$('ten').textContent=s}
  [s/86400,s%86400/3600,s%3600/60,s%60].forEach((v,i)=>cells[i].textContent=String(Math.floor(v)).padStart(2,'0'))};
-timer=setInterval(tick,1000);tick();
+timer=setInterval(tick,250);tick();
 
 /* heart */
 let k=-1;
 $('heart').onclick=()=>{k=k<0?Math.floor(Math.random()*SAY.length):(k+1)%SAY.length;$('say').textContent=SAY[k];if(calm)return;
  const r=$('heart').getBoundingClientRect();for(let i=0;i<12;i++){const e=document.createElement('div');e.className='pop';e.innerHTML='<svg viewBox="0 0 24 22"><path fill="'+(i%2?'#fff':'#ffd58f')+'" d="M12 21S1 14.500 1 7a6 6 0 0 1 11-3.300A6 6 0 0 1 23 7c0 7.500-11 14-11 14z"/></svg>';e.style.left=r.left+r.width/2-11+'px';e.style.top=r.top+r.height/2+'px';document.body.append(e);e.getBoundingClientRect();e.style.transform=`translate(${rnd(-130,130)}px,${rnd(-240,-60)}px) scale(${rnd(.6,1.4)})`;e.style.opacity=0;setTimeout(()=>e.remove(),1400)}};
 
-/* share link, once the page is on its own address */
-let link='';try{if(self===top&&location.protocol==='https:')link=' '+location.origin+location.pathname}catch{}
-$('share').href='https://wa.me/?text='+encodeURIComponent('Happy New Year 2027!'+(link&&' A wish for you:'+link));
+/* fireworks speed: smaller is slower. Length of the full blast in seconds. */
+const SLOW=.42,BLAST=60;
+/* fireworks: a big show when the new year arrives, then a gentle one that carries on */
+const cv=$('fire'),g=cv.getContext('2d'),COL=['#ffd58f','#ff7f9c','#ffffff','#ffb469','#ff5f86','#ffe9c4'];
+let W=0,H=0,P=[],R=[],raf=0,until=0,nextUp=0,past=0,gentle=false;
+const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+fit();addEventListener('resize',fit);
+const rocket=()=>{const x=rnd(.08,.92)*W,y=rnd(.08,.5)*H;R.push({x,y:H*.72,ty:y,v:(H*.72-y)/42,c:COL[rnd(0,COL.length)|0]})};
+const burst=(x,y,c,big)=>{if(P.length>1100)return;const k=Math.min(W,H)/420*(big?1.35:1),heart=Math.random()<.35,n=heart?60:big?90:64;
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2;let u,w;if(heart){u=16*Math.sin(a)**3/7;w=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/7}else{const q=rnd(1.2,3);u=Math.cos(a)*q;w=Math.sin(a)*q}
+ P.push({x,y,u:u*k,w:w*k,l:1,f:rnd(.009,.015),c})}boom(big)};
+const frame=()=>{raf=0;if(document.hidden)return;const now=Date.now(),big=now<until,t=Math.min(50,now-past)/16.7*SLOW,drag=.978**t;past=now;
+ if(now>nextUp&&(big||gentle)){const n=big?2:1;for(let i=0;i<n;i++)rocket();nextUp=now+(big?rnd(750,1250):rnd(3500,5500))}
+ g.clearRect(0,0,W,H);g.lineCap='round';g.lineWidth=2.5;
+ for(const q of R){q.y-=q.v*t;g.strokeStyle=q.c;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x,q.y+16);g.stroke();if(q.y<=q.ty)burst(q.x,q.y,q.c,big)}R=R.filter(q=>q.y>q.ty);
+ for(const p of P){p.x+=p.u*t;p.y+=p.w*t;p.u*=drag;p.w=p.w*drag+.022*t;p.l-=p.f*t;g.globalAlpha=Math.max(0,p.l);g.strokeStyle=p.c;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.u*4,p.y-p.w*4);g.stroke()}
+ g.globalAlpha=1;P=P.filter(p=>p.l>0);if(big||gentle||P.length||R.length)raf=requestAnimationFrame(frame)};
+const wake=()=>{if(!calm&&!raf)raf=requestAnimationFrame(frame)};
+const show=ms=>{until=Date.now()+ms;nextUp=0;wake()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(gentle||until>Date.now()))wake()});
+function blast(){gentle=true;show(BLAST*1000)}
+$('light').onclick=()=>show(12000);
+/* soft booms, only while the music is on */
+let bang=null,lastBoom=0;
+function boom(big){if(!want||!ac||ac.currentTime-lastBoom<.16)return;lastBoom=ac.currentTime;
+ if(!bang||bang.sampleRate!==ac.sampleRate){const n=ac.sampleRate*1.2|0;bang=ac.createBuffer(1,n,ac.sampleRate);const d=bang.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**4}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=bang;s.playbackRate.value=rnd(.7,1.1);f.type='lowpass';f.frequency.value=big?420:260;v.gain.value=big?.5:.2;s.connect(f).connect(v).connect(ac.destination);s.start()}
 
-/* music: an original piece in D major for soft piano and strings */
-const BEAT=60/70, BARS=16;
-const CH={D:[38,57,62,66],A:[37,57,61,64],B:[35,54,59,62],G:[31,55,59,62]};
-const PROG='DABGDAGGBGDAGADD';
-const MEL=[[66,1],[69,1],[74,2],[73,1.5],[71,.5],[69,2],[66,1],[71,1],[74,2],[74,1.5],[73,.5],[71,2],[69,1],[74,1],[78,2],[76,1.5],[74,.5],[73,2],[71,1],[74,1],[76,1],[74,1],[71,4],[78,2],[76,1],[74,1],[74,1.5],[76,.5],[74,2],[78,1],[81,1],[78,2],[76,3],[73,1],[74,1],[76,1],[79,2],[78,1],[76,1],[73,2],[74,4],[0,4]];
+/* share: adds the page link once the page is online */
+let link='';try{if(self===top&&location.protocol==='https:')link=' '+location.origin+location.pathname}catch{}
+$('share').onclick=()=>{$('share').href='https://wa.me/?text='+encodeURIComponent((Date.now()<end?'Advance Happy':'Happy')+' New Year 2027!'+(link&&' A wish for you:'+link))};
+
+/* music: an original waltz in G for guitar, flute and strings */
+const BEAT=60/88, BARS=32, BAR=3*BEAT;
+const CH={G:[43,55,59,62],D:[38,57,62,66],E:[40,55,59,64],C:[36,55,60,64]};
+const HALF='GDECGCDDECGDCDGG', PROG=HALF+HALF;
+const MEL=[[71,2],[74,1],[69,2],[66,1],[67,1],[71,1],[76,1],[76,2],[74,1],[74,2],[79,1],[76,2],[72,1],[74,1],[72,1],[69,1],[69,3],[71,1],[76,1],[79,1],[79,2],[76,1],[74,2],[71,1],[69,1],[74,2],[76,1],[74,1],[72,1],[74,1],[76,1],[78,1],[79,3],[0,3]];
 const hz=m=>440*2**((m-69)/12);
-function mixer(c){const g=c.createGain(),v=c.createConvolver(),w=c.createGain(),n=c.sampleRate*2.5|0,b=c.createBuffer(2,n,c.sampleRate);
+function mixer(c){const g=c.createGain(),v=c.createConvolver(),w=c.createGain(),n=c.sampleRate*2.2|0,b=c.createBuffer(2,n,c.sampleRate);
  for(let h=0;h<2;h++){const d=b.getChannelData(h);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3}
- v.buffer=b;w.gain.value=.35;g.connect(c.destination);g.connect(v).connect(w).connect(c.destination);return g}
-function piano(c,o,m,t,d,v){[[1,1],[2,.35],[3,.12],[4,.05]].forEach(([h,a])=>{const s=c.createOscillator(),g=c.createGain(),L=d/Math.sqrt(h);s.frequency.value=hz(m)*h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.012);g.gain.exponentialRampToValueAtTime(.0002,t+L);s.connect(g).connect(o);s.start(t);s.stop(t+L+.02)})}
-function strings(c,o,m,t,d,v){const f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+1.2);g.gain.setValueAtTime(v,t+d-.3);g.gain.linearRampToValueAtTime(0,t+d+.9);[-5,5].forEach(q=>{const s=c.createOscillator();s.type='sawtooth';s.frequency.value=hz(m);s.detune.value=q;s.connect(f);s.start(t);s.stop(t+d+1)});f.connect(g).connect(o)}
-function compose(c,o,t){[...PROG].forEach((n,b)=>{const x=CH[n],T=t+b*4*BEAT;piano(c,o,x[0],T,4,.16);[1,2,3,2,1,2,3,2].forEach((j,i)=>piano(c,o,x[j],T+i*BEAT/2,1.8,.055));x.slice(1).forEach(m=>strings(c,o,m,T,4*BEAT,.016))});
- let u=t;for(const [m,b] of MEL){if(m){piano(c,o,m,u,b*BEAT+1.6,.17);if(u>=t+32*BEAT-.01)strings(c,o,m,u,Math.max(1.6,b*BEAT),.018)}u+=b*BEAT}}
+ v.buffer=b;w.gain.value=.3;g.connect(c.destination);g.connect(v).connect(w).connect(c.destination);return g}
+const strung={};
+function guitar(c,o,m,t,v){const R=c.sampleRate,key=m+'/'+R;let e=strung[key];
+ if(!e){const N=Math.round(R/hz(m)-.5),n=R*2.4|0,d=new Float32Array(n);let z=0,mean=0;for(let i=0;i<N;i++){z=z*.55+(Math.random()*2-1)*.45;d[i]=z;mean+=z/N}for(let i=0;i<N;i++)d[i]-=mean;
+  for(let i=N;i<n;i++)d[i]=.997*.5*(d[i-N]+d[Math.max(0,i-N-1)]);for(let i=0;i<n;i++)d[i]*=Math.min(1,i/60)*Math.min(1,(n-i)/4000);const b=c.createBuffer(1,n,R);b.getChannelData(0).set(d);e=strung[key]={b,k:hz(m)*(N+.5)/R}}
+ const s=c.createBufferSource(),g=c.createGain();s.buffer=e.b;s.playbackRate.value=e.k;g.gain.value=v;s.connect(g).connect(o);s.start(t)}
+function flute(c,o,m,t,d,v){const g=c.createGain(),l=c.createOscillator(),q=c.createGain();l.frequency.value=4.8;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(9,t+.6);l.connect(q);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.09);g.gain.setValueAtTime(v,t+Math.max(.1,d-.12));g.gain.linearRampToValueAtTime(0,t+d+.22);
+ [[1,1],[2,.22],[3,.06]].forEach(([h,a])=>{const s=c.createOscillator(),x=c.createGain();s.frequency.value=hz(m)*h;x.gain.value=a;q.connect(s.detune);s.connect(x).connect(g);s.start(t);s.stop(t+d+.3)});l.start(t);l.stop(t+d+.3);g.connect(o)}
+function strings(c,o,m,t,d,v){const f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=950;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.8);g.gain.setValueAtTime(v,t+d-.2);g.gain.linearRampToValueAtTime(0,t+d+.8);[-5,5].forEach(q=>{const s=c.createOscillator();s.type='sawtooth';s.frequency.value=hz(m);s.detune.value=q;s.connect(f);s.start(t);s.stop(t+d+.9)});f.connect(g).connect(o)}
+function compose(c,o,t){[...PROG].forEach((n,b)=>{const x=CH[n],T=t+b*BAR;guitar(c,o,x[0],T,.5);[1,2,3,2,1].forEach((j,i)=>guitar(c,o,x[j],T+(i+1)*BEAT/2,.26));if(b>=8)x.slice(1).forEach(m=>strings(c,o,m,T,BAR,b<16?.009:.015))});
+ [0,16*BAR].forEach((off,z)=>{let u=t+off;for(const [m,b] of MEL){if(m){flute(c,o,m,u,b*BEAT,.13);if(z)guitar(c,o,m+12,u,.13)}u+=b*BEAT}})}
 window.renderSong=s=>{const c=new OfflineAudioContext(2,44100*s,44100);compose(c,mixer(c),.1);return c.startRendering()};
 let ac=null,out=null,again=0,nextT=0,want=false;
 const lab=()=>{$('music').textContent=want?'Pause music':'Play music';$('music').setAttribute('aria-pressed',want)};
-const queue=()=>{compose(ac,out,nextT);nextT+=BARS*4*BEAT;again=setTimeout(queue,Math.max(0,(nextT-ac.currentTime-2)*1000))};
+const queue=()=>{compose(ac,out,nextT);nextT+=BARS*BAR;again=setTimeout(queue,Math.max(0,(nextT-ac.currentTime-2)*1000))};
 function start(){want=true;lab();try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});out=mixer(ac);nextT=ac.currentTime+.3;queue()}catch{want=false;ac=null;lab()}}
 function hush(){want=false;clearTimeout(again);if(ac)ac.close().catch(()=>{});ac=null;lab()}
 $('music').onclick=()=>want?hush():start();
