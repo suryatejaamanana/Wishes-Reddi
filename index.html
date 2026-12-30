@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Happy New Year 2027</title>
-<meta name="claude:search" content="A New Year 2027 greeting told as a sunrise. Tapping a glowing heart starts soft guitar and flute music, then scrolling turns a rose night sky over the sea into a golden dawn, with a countdown and one wish per screen: hope, love, health, dreams. A heart gives random wishes, and fireworks fill the sky on opening and at midnight. Also: new year wishes page, e-card, digital greeting.">
+<meta name="claude:search" content="A New Year 2027 greeting told as a sunrise. Tapping a glowing heart starts an original Telugu-style song with its lyrics on screen, then scrolling turns a rose night sky over the sea into a golden dawn, with a countdown and one wish per screen: hope, love, health, dreams. A heart gives random wishes, and fireworks fill the sky on opening and at midnight. Also: new year wishes page, e-card, digital greeting.">
 <meta name="description" content="A new sunrise, and a wish made for you. Tap to open.">
 <meta property="og:title" content="Happy New Year 2027">
 <meta property="og:description" content="A new sunrise, and a wish made for you. Tap to open.">
@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#4a0d2e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e5476d' d='M12 21S3 15 3 8.500A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 9 2C21 15 12 21 12 21z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parisienne&family=Quicksand:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parisienne&family=Mallanna&family=Quicksand:wght@500;600;700&display=swap">
 <style>
 :root{--wine:#4a0d2e;--rose:#e5476d;--gold:#ffd58f;--script:"Parisienne",cursive;--sans:"Quicksand",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;min-width:0}
@@ -80,6 +80,8 @@ section p{font-size:clamp(17px,min(4.8vw,3.2svh),28px)}
 #adv{display:block;font-size:.72em;color:var(--gold)}
 .row{margin-top:auto;margin-bottom:6svh;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.row .btn{margin:0;min-width:210px}
 @media(max-height:480px){.row{margin-bottom:8px}#adv{display:inline;font-size:1em}h1{font-size:min(5.4vw,17svh)}}
+#lyric{position:fixed;left:16px;top:16px;z-index:9;max-width:min(300px,calc(100vw - 172px));min-height:44px;display:flex;align-items:center;font:400 20px/1.25 "Mallanna","Noto Sans Telugu",sans-serif;color:var(--gold);text-shadow:0 1px 6px var(--wine);pointer-events:none;transition:opacity .3s}
+@media(max-height:480px){#lyric{display:none}}
 @keyframes beat{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.080)}24%{transform:scale(1.010)}30%{transform:scale(1.060)}}
 @keyframes pulse{50%{opacity:.55}}
 @keyframes bob{50%{transform:translate(14px,5px) rotate(1.500deg)}}
@@ -121,6 +123,7 @@ section p{font-size:clamp(17px,min(4.8vw,3.2svh),28px)}
   <section><h2 class="m">A new sun, a new start</h2><p>Thank you for being a part of my life. Wishing you a year full of hope and love.</p>
     <div class="row"><button class="btn" id="light">Light up the sky</button><a class="btn" id="share" target="_blank" rel="noopener" href="https://wa.me/?text=Happy%20New%20Year%202027!">Share on WhatsApp</a></div></section>
 </main>
+<p id="lyric" lang="te" aria-hidden="true"></p>
 <button id="music" aria-pressed="false" hidden>Play music</button>
 
 <script>
@@ -190,11 +193,21 @@ function boom(big){if(!want||!ac||ac.currentTime-lastBoom<.16)return;lastBoom=ac
 let link='';try{if(self===top&&location.protocol==='https:')link=' '+location.origin+location.pathname}catch{}
 $('share').onclick=()=>{$('share').href='https://wa.me/?text='+encodeURIComponent((Date.now()<end?'Advance Happy':'Happy')+' New Year 2027!'+(link&&' A wish for you:'+link))};
 
-/* music: an original waltz in G for guitar, flute and strings */
-const BEAT=60/88, BARS=32, BAR=3*BEAT;
-const CH={G:[43,55,59,62],D:[38,57,62,66],E:[40,55,59,64],C:[36,55,60,64]};
-const HALF='GDECGCDDECGDCDGG', PROG=HALF+HALF;
-const MEL=[[71,2],[74,1],[69,2],[66,1],[67,1],[71,1],[76,1],[76,2],[74,1],[74,2],[79,1],[76,2],[72,1],[74,1],[72,1],[69,1],[69,3],[71,1],[76,1],[79,1],[79,2],[76,1],[74,2],[71,1],[69,1],[74,2],[76,1],[74,1],[72,1],[74,1],[76,1],[78,1],[79,3],[0,3]];
+/* music: an original Telugu-style new year song in Mohanam raga */
+const BEAT=60/106, BAR=4*BEAT, BARS=40;
+const LYRICS=['కొత్త ఏడాది వేళయింది','కొత్త వెలుగు తోడయింది','గుండె నిండా ఆశలతో','ముందుకు సాగుదాం','చేయి చేయి కలుపుదాం','నవ్వులెన్నో పంచుదాం','ప్రేమతో ఈ క్షణాన్ని','పండగ చేసుకుందాం'];
+const LINES=[4,24]; /* the bars where each verse starts; one lyric line lasts two bars */
+const CH={D:[38,57,62,66],B:[35,54,59,62],G:[31,55,59,62],A:[33,57,61,64]};
+const VERSE='DBDDDBADDGDABGAD', PROG='DDBA'+VERSE+'DBGA'+VERSE;
+const MEL=[[74,.5],[74,.5],[76,1],[78,1],[76,.5],[74,.5],[71,1],[74,2],[0,1],
+ [74,.5],[74,.5],[76,1],[78,1],[81,.5],[78,.5],[76,1],[74,2],[0,1],
+ [78,.5],[78,.5],[81,1],[83,1],[81,.5],[78,.5],[76,1],[78,2],[0,1],
+ [76,1],[78,.5],[76,.5],[74,1],[71,1],[74,3],[0,1],
+ [81,.5],[81,.5],[83,1],[81,1],[78,1],[76,1],[78,2],[0,1],
+ [78,.5],[78,.5],[81,1],[78,1],[76,1],[74,1],[76,2],[0,1],
+ [74,.5],[76,.5],[78,1],[81,1],[83,1],[86,2],[83,1],[81,1],
+ [81,1],[78,.5],[76,.5],[74,1],[76,1],[74,3],[0,1]];
+const RIFF=[[74,.5],[76,.5],[78,.5],[81,.5],[83,1],[81,1],[78,.5],[76,.5],[74,.5],[76,.5],[78,2],[81,.5],[78,.5],[76,.5],[74,.5],[71,1],[74,1],[76,.5],[78,.5],[76,.5],[74,.5],[76,2]];
 const hz=m=>440*2**((m-69)/12);
 function mixer(c){const g=c.createGain(),v=c.createConvolver(),w=c.createGain(),n=c.sampleRate*2.2|0,b=c.createBuffer(2,n,c.sampleRate);
  for(let h=0;h<2;h++){const d=b.getChannelData(h);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3}
@@ -206,15 +219,35 @@ function guitar(c,o,m,t,v){const R=c.sampleRate,key=m+'/'+R;let e=strung[key];
  const s=c.createBufferSource(),g=c.createGain();s.buffer=e.b;s.playbackRate.value=e.k;g.gain.value=v;s.connect(g).connect(o);s.start(t)}
 function flute(c,o,m,t,d,v){const g=c.createGain(),l=c.createOscillator(),q=c.createGain();l.frequency.value=4.8;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(9,t+.6);l.connect(q);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.09);g.gain.setValueAtTime(v,t+Math.max(.1,d-.12));g.gain.linearRampToValueAtTime(0,t+d+.22);
- [[1,1],[2,.22],[3,.06]].forEach(([h,a])=>{const s=c.createOscillator(),x=c.createGain();s.frequency.value=hz(m)*h;x.gain.value=a;q.connect(s.detune);s.connect(x).connect(g);s.start(t);s.stop(t+d+.3)});l.start(t);l.stop(t+d+.3);g.connect(o)}
+ [[1,1],[2,.22],[3,.06]].forEach(([h,a])=>{const s=c.createOscillator(),x=c.createGain();s.frequency.setValueAtTime(hz(m-1)*h,t);s.frequency.exponentialRampToValueAtTime(hz(m)*h,t+.07);x.gain.value=a;q.connect(s.detune);s.connect(x).connect(g);s.start(t);s.stop(t+d+.3)});l.start(t);l.stop(t+d+.3);g.connect(o)}
 function strings(c,o,m,t,d,v){const f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=950;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.8);g.gain.setValueAtTime(v,t+d-.2);g.gain.linearRampToValueAtTime(0,t+d+.8);[-5,5].forEach(q=>{const s=c.createOscillator();s.type='sawtooth';s.frequency.value=hz(m);s.detune.value=q;s.connect(f);s.start(t);s.stop(t+d+.9)});f.connect(g).connect(o)}
-function compose(c,o,t){[...PROG].forEach((n,b)=>{const x=CH[n],T=t+b*BAR;guitar(c,o,x[0],T,.5);[1,2,3,2,1].forEach((j,i)=>guitar(c,o,x[j],T+(i+1)*BEAT/2,.26));if(b>=8)x.slice(1).forEach(m=>strings(c,o,m,T,BAR,b<16?.009:.015))});
- [0,16*BAR].forEach((off,z)=>{let u=t+off;for(const [m,b] of MEL){if(m){flute(c,o,m,u,b*BEAT,.13);if(z)guitar(c,o,m+12,u,.13)}u+=b*BEAT}})}
+const hiss={};
+function drum(c,o,kind,t,v){const R=c.sampleRate;
+ if(kind=='low'){const s=c.createOscillator(),g=c.createGain();s.frequency.setValueAtTime(150,t);s.frequency.exponentialRampToValueAtTime(58,t+.13);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);s.connect(g).connect(o);s.start(t);s.stop(t+.34);return}
+ if(!hiss[R]){const b=c.createBuffer(1,R*.2|0,R),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;hiss[R]=b}
+ const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),L=kind=='slap'?.11:.045;s.buffer=hiss[R];f.type='bandpass';f.frequency.value=kind=='slap'?1500:6500;f.Q.value=.9;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+L);s.connect(f).connect(g).connect(o);s.start(t);s.stop(t+L+.02)}
+function tune(c,o,list,t,lead){let u=t;for(const [m,b] of list){if(m)lead(m,u,b*BEAT);u+=b*BEAT}}
+/* plays only the notes that start between from and to, in seconds */
+function compose(c,o,t,from=0,to=1e9){const only=f=>(...a)=>{const q=a[3]-t;if(q>=from-1e-4&&q<to-1e-4)f(...a)},gtr=only(guitar),flt=only(flute),str=only(strings),drm=only(drum);
+ const at=b=>t+b*BAR,X=BEAT/4;
+ [...PROG].forEach((n,b)=>{const x=CH[n],T=at(b),full=b>=24;
+  gtr(c,o,x[0]+12,T,.42);gtr(c,o,x[0]+12,T+2.5*BEAT,.3);[1,2,3,2,3,2,1].forEach((j,i)=>gtr(c,o,x[j],T+(i+1)*BEAT/2,.17));
+  if(b>=8)x.slice(1).forEach(m=>str(c,o,m,T,BAR,full?.012:.007));
+  [0,3,8,11].forEach(i=>drm(c,o,'low',T+i*X,i%8?.24:.36));[4,6,12,14,15].forEach(i=>drm(c,o,'slap',T+i*X,i%8==4?.26:.13));
+  if(b>=4)for(let i=2;i<16;i+=4)drm(c,o,'tick',T+i*X,.1)});
+ tune(c,o,RIFF,at(0),(m,u)=>gtr(c,o,m,u,.4));
+ tune(c,o,MEL,at(4),(m,u,d)=>flt(c,o,m,u,d,.13));
+ tune(c,o,RIFF,at(20),(m,u,d)=>{gtr(c,o,m,u,.34);flt(c,o,m,u,d,.07)});
+ tune(c,o,MEL,at(24),(m,u,d)=>{flt(c,o,m,u,d,.13);gtr(c,o,m,u,.24);str(c,o,m-12,u,Math.max(1,d),.014)})}
+window.songClock=()=>ac?ac.currentTime:0;
 window.renderSong=s=>{const c=new OfflineAudioContext(2,44100*s,44100);compose(c,mixer(c),.1);return c.startRendering()};
-let ac=null,out=null,again=0,nextT=0,want=false;
+let songAt=0,bar=0,ac=null,out=null,again=0,nextT=0,want=false;
 const lab=()=>{$('music').textContent=want?'Pause music':'Play music';$('music').setAttribute('aria-pressed',want)};
-const queue=()=>{compose(ac,out,nextT);nextT+=BARS*BAR;again=setTimeout(queue,Math.max(0,(nextT-ac.currentTime-2)*1000))};
-function start(){want=true;lab();try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});out=mixer(ac);nextT=ac.currentTime+.3;queue()}catch{want=false;ac=null;lab()}}
+/* prepare one bar at a time, two seconds ahead, so slow phones keep up */
+const queue=()=>{while(nextT+bar*BAR<ac.currentTime+2){compose(ac,out,nextT,bar*BAR,(bar+1)*BAR);if(++bar==BARS){bar=0;nextT+=BARS*BAR}}again=setTimeout(queue,400)};
+function start(){want=true;lab();try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});out=mixer(ac);bar=0;nextT=songAt=ac.currentTime+.3;queue()}catch{want=false;ac=null;lab()}}
+const words=()=>{let w='';if(want&&ac){const b=((ac.currentTime-songAt)%(BARS*BAR))/BAR;for(const v of LINES)if(b>=v&&b<v+16)w=LYRICS[Math.floor((b-v)/2)]}if($('lyric').textContent!==w)$('lyric').textContent=w};
+setInterval(words,150);
 function hush(){want=false;clearTimeout(again);if(ac)ac.close().catch(()=>{});ac=null;lab()}
 $('music').onclick=()=>want?hush():start();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&want)hush()});
